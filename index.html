@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CaseCiter | Legal Research Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #ffffff;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-container {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        .suggestion-item {
+            border-left: 4px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .suggestion-item.active {
+            background: #f8fafc;
+            border-left: 4px solid #2563eb;
+        }
+
+        .suggestion-item:hover {
+            background: #f1f5f9;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade { animation: fadeIn 0.4s ease-out forwards; }
+    </style>
+</head>
+<body class="p-6">
+
+    <div class="w-full max-w-2xl animate-fade">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-slate-900 mb-2 tracking-tight">
+                CaseCiter Search
+            </h1>
+            <p class="text-slate-500 text-sm font-medium">Find Latest Supreme Court Judgments Topic Wise</p>
+        </header>
+
+        <div class="relative">
+            <div class="search-container rounded-2xl p-1.5 transition-all duration-300 focus-within:ring-4 focus-within:ring-blue-100 focus-within:border-blue-400">
+                <div class="flex items-center px-4">
+                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input 
+                        type="text" 
+                        id="legalSearch" 
+                        placeholder="Enter Law Name To Get Latest SC Judgments On It"
+                        class="w-full bg-transparent border-none py-4 px-4 text-lg focus:outline-none placeholder-slate-400 text-slate-800"
+                        autocomplete="off"
+                        autofocus
+                    >
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div id="results" class="hidden absolute top-full left-0 right-0 mt-3 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden z-50 max-h-[450px] overflow-y-auto">
+                <!-- Items injected here -->
+            </div>
+        </div>
+
+        <footer class="mt-16 text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-slate-100 rounded-lg text-slate-500 text-[11px] font-medium">
+                <span>Navigate with <kbd class="font-sans font-bold">↑↓</kbd></span>
+                <span class="opacity-30">|</span>
+                <span>Open with <kbd class="font-sans font-bold">Enter</kbd></span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const legalData = [
+            { name: "Constitution of India", url: "https://www.caseciter.com/tag/constitution-of-india/#gsc.tab=0", tags: ["constitution", "fundamental rights", "articles", "coi", "writs"] },
+            { name: "CrPC 1973 / BNSS 2023", url: "https://www.caseciter.com/tag/code-of-criminal-procedure/", tags: ["code of criminal procedure 1973", "bharatiya nagarik suraksha sanhita 2023", "crpc", "bnss", "criminal", "bail", "arrest", "fir"] },
+            { name: "CPC 1908 (Civil Procedure)", url: "https://www.caseciter.com/tag/code-of-civil-procedure", tags: ["code of civil procedure 1908", "cpc", "civil", "injunction", "suit", "appeal", "decree", "order"] },
+            { name: "Evidence Act 1872 / BSA 2023", url: "https://www.caseciter.com/tag/indian-evidence-act/#gsc.tab=0", tags: ["indian evidence act 1872", "bharatiya sakshya adhiniyam 2023", "iea", "bsa", "evidence", "proof", "relevancy"] },
+            { name: "IPC 1870 / BNS 2023", url: "https://www.caseciter.com/tag/indian-penal-code/#gsc.tab=0", tags: ["indian penal code 1870", "ipc", "bharatiya nyaya sanhita 2023", "bns", "punishment", "offence"] },
+            { name: "Arbitration and Conciliation Act 1996", url: "https://www.caseciter.com/tag/arbitration/#gsc.tab=0", tags: ["arbitration", "conciliation", "1996", "section 11", "award", "seat", "venue"] },
+            { name: "Insolvency and Bankruptcy Code 2016 (IBC)", url: "https://www.caseciter.com/tag/insolvency-and-bankruptcy-code/#gsc.tab=0", tags: ["ibc", "2016", "nclt", "corporate", "debt", "liquidation", "cirp"] },
+            { name: "Interpretation Of Statutes", url: "https://www.caseciter.com/tag/interpretation-of-statutes/", tags: ["interpretation", "statutory interpretation", "statutes", "construction", "legal laws"] },
+            { name: "Precedents", url: "https://www.caseciter.com/tag/law-of-precedent/#gsc.tab=0", tags: ["precedent", "stare decisis", "judgment", "ratio decidendi", "obiter"] },
+            { name: "Limitation Act 1963", url: "https://www.caseciter.com/tag/limitation-act/", tags: ["limitation", "1963", "time", "delay", "condonation", "section 5"] },
+            { name: "Specific Relief Act 1963", url: "https://www.caseciter.com/tag/specific-relief-act/#gsc.tab=0", tags: ["specific relief", "1963", "performance", "sra", "contract", "recovery"] },
+            { name: "Environmental Law", url: "https://www.caseciter.com/tag/environmental-law/#gsc.tab=0", tags: ["environment", "ngt", "pollution", "green tribunal", "forest", "wildlife"] },
+            { name: "NDPS Act 1985", url: "https://www.caseciter.com/tag/ndps-act/#gsc.tab=0", tags: ["ndps", "narcotics and psychotropic substances act 1985", "drugs", "seizure", "search"] },
+            { name: "POCSO Act 2012", url: "https://www.caseciter.com/tag/pocso-act/#gsc.tab=0", tags: ["pocso", "protection of children from sexual offences act 2012", "child protection", "juvenile"] },
+            { name: "MACT / Motor Vehicles Act 1988", url: "https://www.caseciter.com/tag/motor-accident-compensation/#gsc.tab=0", tags: ["mact", "motor accident compensation", "motor vehicles act 1988", "accident", "insurance", "claim"] },
+            { name: "UAPA 1967", url: "https://www.caseciter.com/tag/uapa/#gsc.tab=0", tags: ["uapa", "unlawful activities prevention act 1967", "terror", "national security"] },
+            { name: "NI Act / Cheque Bounce", url: "https://www.caseciter.com/tag/negotiable-instruments-act/#gsc.tab=0", tags: ["negotiable instruments act 1882", "ni act", "cheque bounce", "section 138", "banking"] },
+            { name: "PMLA 2002 (Money Laundering)", url: "https://www.caseciter.com/tag/pmla/", tags: ["pmla", "prevention of money-laundering act 2002", "money laundering", "ed", "enforcement", "attachment"] },
+            { name: "Indian Contract Act", url: "https://www.caseciter.com/tag/indian-contract-act/#gsc.tab=0", tags: ["contract", "agreement", "damages", "breach", "consideration"] },
+            { name: "Transfer of Property Act 1882 (TP Act)", url: "https://www.caseciter.com/tag/transfer-of-property-act/#gsc.tab=0", tags: ["tp act", "transfer of property act 1882", "property", "sale", "mortgage", "lease", "gift"] },
+            { name: "SC-ST Act (Atrocities Act) 1989", url: "https://www.caseciter.com/tag/sc-st-prevention-of-atrocities-act/#gsc.tab=0", tags: ["sc-st", "scheduled caste scheduled tribe prevention of atrocities act 1989", "atrocities", "caste"] },
+            { name: "Prevention Of Corruption Act 1988 (PC Act)", url: "https://www.caseciter.com/tag/prevention-of-corruption-act/#gsc.tab=0", tags: ["pc act", "prevention of corruption act 1988", "corruption", "bribery", "public servant"] },
+            { name: "Contempt Of Courts Act", url: "https://www.caseciter.com/tag/contempt-of-court/#gsc.tab=0", tags: ["contempt", "court", "justice", "scandalizing", "disobedience"] },
+            { name: "Law of Wills / Succession Act 1925", url: "https://www.caseciter.com/tag/will/#gsc.tab=0", tags: ["will", "indian succession act 1925", "inheritance", "probate", "testamentary"] },
+            { name: "MSMED Act 2006", url: "https://www.caseciter.com/tag/msmed-act/#gsc.tab=0", tags: ["msmed act 2006", "micro small and medium enterprises development", "small business", "recovery"] },
+            { name: "SARFAESI Act 2002", url: "https://www.caseciter.com/tag/sarfaesi-act/#gsc.tab=0", tags: ["sarfaesi act 2002", "securitisation", "financial assets", "security interest", "bank recovery", "drt"] },
+            { name: "Registration Act", url: "https://www.caseciter.com/tag/registration-act/", tags: ["registration", "document registration", "stamp duty"] },
+            { name: "Income Tax Act / IT Act", url: "https://www.caseciter.com/tag/income-tax-act/#gsc.tab=0", tags: ["income tax act", "it act", "taxation", "revenue", "assessment"] },
+            { name: "IPR / Patents / Trademarks", url: "https://www.caseciter.com/tag/ipr/#gsc.tab=0", tags: ["intellectual property rights", "patents", "trademark", "designs act", "copyright"] }
+        ];
+
+        const searchInput = document.getElementById('legalSearch');
+        const resultsBox = document.getElementById('results');
+        let selectedIndex = -1;
+        let visibleItems = [];
+
+        function renderResults(filtered, query) {
+            visibleItems = filtered;
+            if (filtered.length === 0) {
+                resultsBox.classList.add('hidden');
+                return;
+            }
+
+            resultsBox.innerHTML = filtered.map((item, index) => {
+                return `
+                <div class="suggestion-item p-4 cursor-pointer border-b border-slate-100 last:border-0 flex items-center justify-between ${index === selectedIndex ? 'active' : ''}" 
+                     onclick="window.open('${item.url}', '_blank')">
+                    <div class="flex flex-col">
+                        <span class="text-slate-900 font-semibold text-sm">${item.name}</span>
+                    </div>
+                    <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+            `}).join('');
+
+            resultsBox.classList.remove('hidden');
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.trim();
+            selectedIndex = -1;
+
+            if (query.length === 0) {
+                resultsBox.classList.add('hidden');
+                return;
+            }
+
+            const filtered = legalData.filter(item => {
+                return item.name.toLowerCase().includes(query.toLowerCase()) || 
+                       item.tags.some(t => t.toLowerCase().includes(query.toLowerCase()));
+            });
+
+            renderResults(filtered, query);
+        });
+
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                selectedIndex = (selectedIndex + 1) % visibleItems.length;
+                renderResults(visibleItems, searchInput.value);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                selectedIndex = (selectedIndex - 1 + visibleItems.length) % visibleItems.length;
+                renderResults(visibleItems, searchInput.value);
+            } else if (e.key === 'Enter') {
+                if (selectedIndex !== -1) {
+                    window.open(visibleItems[selectedIndex].url, '_blank');
+                } else if (visibleItems.length > 0) {
+                    window.open(visibleItems[0].url, '_blank');
+                }
+            } else if (e.key === 'Escape') {
+                resultsBox.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.relative')) {
+                resultsBox.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
